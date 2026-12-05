@@ -1,0 +1,6 @@
+{
+  "name": "Brevity — AI Document Summarizer",
+  "description": "Summarize long articles and documents with configurable length, structured output formats, and interactive prompt design inspection.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

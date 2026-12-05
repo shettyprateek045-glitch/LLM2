@@ -1,0 +1,5 @@
+{
+  "summary": "Security audit summary and verification proofs covering authentication enforcement, rate limiting, SSRF blocking, upload validation, and tenant data isolation.",
+  "updatedAt": "2026-12-05T07:10:37.514227614Z",
+  "userFacing": true
+}

@@ -1,0 +1,57 @@
+================================================================================
+SAMPLE 1: SHORT TEXT — AI TRANSFORMATION ACROSS INDUSTRIES
+================================================================================
+Artificial intelligence is transforming modern industries by automating repetitive
+document workflows, accelerating diagnostic analysis in healthcare, optimizing
+supply-chain forecasting, and enabling real-time fraud detection across global
+financial networks. Organizations deploying grounded large language models report
+up to 65% faster research synthesis while requiring strong governance, human
+oversight, and transparent data provenance to avoid hallucinations.
+
+================================================================================
+SAMPLE 2: LONG NEWS ARTICLE — GLOBAL GRID STORAGE EXPANSION 2026
+================================================================================
+Utility-scale battery storage reached a historic deployment milestone in 2026 as
+regional grid operators installed more than 84 gigawatt-hours of four-hour lithium
+iron phosphate (LFP) storage systems across North America, Europe, and Asia.
+Energy regulators attributed the surge to a 31% drop in pack manufacturing costs
+over the prior 24 months combined with streamlined grid-forming inverter standards.
+
+Across 14 regional substations monitored between January 2024 and December 2025,
+four-hour LFP battery banks reduced peak summer outage durations by 42%, falling
+from an average of 4.8 hours down to 2.7 hours. During heatwaves exceeding 40C,
+operating reserve margins improved by 19%, allowing utilities to avoid firing
+older natural-gas peaker plants during evening demand spikes.
+
+Despite rapid deployment, interconnection queues remain the primary bottleneck.
+Grid planners noted that transformer procurement and permitting averaged 11 months
+per substation, delaying nearly 22 gigawatts of approved clean-energy projects.
+Industry analysts recommend pre-approving modular substation upgrades, adopting
+standardized four-hour LFP blocks across urban feeders by Q4 2027, and pairing
+storage installations with dynamic line-rating sensors to unlock existing
+transmission capacity.
+
+================================================================================
+SAMPLE 3: ACADEMIC RESEARCH CONTENT — RETRIEVAL-AUGMENTED SUMMARIZATION
+================================================================================
+Title: Grounded Hierarchical Summarization for Long-Form Scientific Corpora
+Authors: Dr. Maya Chen, Prof. Rajesh Kulkarni, and Dr. Elena Rostova (2026)
+
+Abstract: Long-form technical documents frequently exceed single-pass attention
+windows and suffer from factual drift when summarized naively. We investigate a
+two-stage hierarchical map-reduce summarization pipeline paired with vector-based
+retrieval verification across 1,250 peer-reviewed biomedical and engineering papers.
+
+Methodology: Documents exceeding 3,800 words were normalized to strip formatting
+noise and redundant lines, segmented into overlapping 12,000-character logical
+sections preserving page markers, summarized per section, and synthesized into a
+schema-validated output containing verbatim supporting excerpts. Evaluation used
+blinded domain experts scoring factual faithfulness, numeric preservation, and
+completeness on a 5-point rubric.
+
+Results: The hierarchical grounded pipeline achieved 96.4% factual faithfulness
+and 98.1% exact numerical preservation compared with 81.2% for single-pass
+unconstrained prompting, while reducing reader review time by 68%. Limitations
+include higher token consumption on documents over 40,000 words and sensitivity
+to poor-quality OCR scans. Future work will integrate adaptive citation scoring
+and multilingual cross-document synthesis.
