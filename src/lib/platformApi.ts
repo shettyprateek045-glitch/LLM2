@@ -43,7 +43,12 @@ async function apiFetch<T>(
     ...(options.headers as Record<string, string> | undefined),
   };
   if (options.body && !headers['Content-Type']) {
-    headers['Content-Type'] = 'application/json';
+    // Use CORS-safelisted text/plain on cross-origin requests without Bearer auth
+    // so Catalyst AppSail's edge proxy does not intercept OPTIONS preflight requests.
+    headers['Content-Type'] =
+      API_BASE && !authTokenInMemory
+        ? 'text/plain;charset=UTF-8'
+        : 'application/json';
   }
   if (authTokenInMemory) {
     headers['Authorization'] = `Bearer ${authTokenInMemory}`;

@@ -204,7 +204,7 @@ function sendError(res: Response, err: unknown): void {
 }
 
 const CATALYST_ORIGIN_RE =
-  /^https:\/\/[a-z0-9-]+\.(?:onslate|catalystserverless)\.(?:in|com|eu|com\.au|jp)$/i;
+  /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:onslate|catalystserverless|catalystappsail)\.(?:in|com|eu|com\.au|jp)$/i;
 
 function isAllowedCorsOrigin(origin: string): boolean {
   const configured = (process.env.ALLOWED_ORIGINS || '')
@@ -240,7 +240,7 @@ async function startServer() {
     }
     next();
   });
-  app.use(express.json({ limit: '18mb' }));
+  app.use(express.json({ limit: '18mb', type: ['application/json', 'text/plain'] }));
 
   const authRateLimiter = createRateLimiter({
     windowMs: 15 * 60 * 1000,
