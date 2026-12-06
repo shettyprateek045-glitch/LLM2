@@ -42,8 +42,19 @@ Full-stack AI-powered document summarization, grounded RAG Q&A, research paper a
    ```bash
    npm run lint
    npm run build
-   NODE_ENV=production npm start
+   npm start
    ```
+
+## Deploying on Zoho Catalyst
+
+Because this app uses a server-side Express API ([server.ts](server.ts)) to keep `GEMINI_API_KEY` secure, **static-only Zoho Catalyst Slate deployments will return HTTP 405 on `POST /api/*`**. Deploy using **Zoho Catalyst AppSail**:
+
+1. **Option A — Full-Stack AppSail (Recommended)**:
+   - Connect this repository to **Catalyst AppSail** (`app-config.json` is preconfigured for `node24`, `npm run build`, and `npm start`, and `server.ts` listens on `X_ZOHO_CATALYST_LISTEN_PORT`).
+   - Add `GEMINI_API_KEY` under **Catalyst Console → AppSail → Environment Variables** (never commit secrets).
+2. **Option B — Catalyst Slate Frontend + Catalyst AppSail Backend**:
+   - Deploy the backend on **Catalyst AppSail** with `GEMINI_API_KEY` configured there (`*.onslate.in` CORS is enabled automatically in `server.ts`).
+   - In **Catalyst Slate** build environment variables, set `VITE_API_BASE_URL` to your AppSail service URL and rebuild Slate.
 
 ## Sample Input & Generated Summary
 

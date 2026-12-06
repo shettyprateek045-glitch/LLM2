@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type {
@@ -16,7 +17,23 @@ import { DEFAULT_SUMMARY_CONFIG } from '../shared/platform.ts';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PROJECT_ROOT = path.resolve(__dirname, '../..');
-const DATA_DIR = path.resolve(PROJECT_ROOT, '.data');
+
+function resolveWritableDataDir(): string {
+  const preferred = process.env.DATA_DIR
+    ? path.resolve(process.env.DATA_DIR)
+    : path.resolve(PROJECT_ROOT, '.data');
+  try {
+    fs.mkdirSync(preferred, { recursive: true });
+    fs.accessSync(preferred, fs.constants.W_OK);
+    return preferred;
+  } catch {
+    const fallback = path.resolve(os.tmpdir(), 'intellisummarize-data');
+    fs.mkdirSync(fallback, { recursive: true });
+    return fallback;
+  }
+}
+
+const DATA_DIR = resolveWritableDataDir();
 const STORE_PATH = path.resolve(DATA_DIR, 'intellisummarize-store.json');
 
 // Strict path confinement check

@@ -16,6 +16,15 @@ import type {
   WritingToolMode,
 } from '../shared/platform.ts';
 
+const API_BASE = String(import.meta.env.VITE_API_BASE_URL ?? '')
+  .trim()
+  .replace(/\/+$/, '');
+
+function resolveApiUrl(url: string): string {
+  if (!API_BASE || /^https?:\/\//i.test(url)) return url;
+  return `${API_BASE}${url.startsWith('/') ? url : `/${url}`}`;
+}
+
 let authTokenInMemory: string | null = null;
 
 export function setAuthToken(token: string | null): void {
@@ -40,20 +49,34 @@ async function apiFetch<T>(
     headers['Authorization'] = `Bearer ${authTokenInMemory}`;
   }
 
-  const res = await fetch(url, { ...options, headers });
+  const res = await fetch(resolveApiUrl(url), { ...options, headers });
+  const contentType = res.headers.get('content-type') || '';
   const data = (await res.json().catch(() => null)) as
-    | (T & { error?: string })
-    | { error?: string }
+    | (T & { error?: string; data?: { message?: string } })
+    | { error?: string; data?: { message?: string } }
     | null;
 
   if (!res.ok) {
     if (res.status === 401 && authTokenInMemory && !url.startsWith('/api/auth/login')) {
       authTokenInMemory = null;
     }
+    if (res.status === 405) {
+      throw new Error(
+        'Backend API is not running on this static host (HTTP 405). Deploy the Node server on Zoho Catalyst AppSail or configure VITE_API_BASE_URL.'
+      );
+    }
     throw new Error(
       data && typeof data.error === 'string'
         ? data.error
-        : `Request failed with status ${res.status}.`
+        : data?.data && typeof data.data.message === 'string'
+          ? data.data.message
+          : `Request failed with status ${res.status}.`
+    );
+  }
+
+  if (data === null || contentType.includes('text/html')) {
+    throw new Error(
+      'Received HTML instead of JSON from the API endpoint. Ensure the Express backend is running or VITE_API_BASE_URL points to your Catalyst AppSail server.'
     );
   }
   return data as T;

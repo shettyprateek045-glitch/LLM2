@@ -203,14 +203,41 @@ function sendError(res: Response, err: unknown): void {
   res.status(status).json({ error: message });
 }
 
+const CATALYST_ORIGIN_RE =
+  /^https:\/\/[a-z0-9-]+\.(?:onslate|catalystserverless)\.(?:in|com|eu|com\.au|jp)$/i;
+
+function isAllowedCorsOrigin(origin: string): boolean {
+  const configured = (process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  if (process.env.APP_URL && process.env.APP_URL !== 'MY_APP_URL') {
+    configured.push(process.env.APP_URL.trim().replace(/\/+$/, ''));
+  }
+  const normalized = origin.trim().replace(/\/+$/, '');
+  return configured.includes(normalized) || CATALYST_ORIGIN_RE.test(normalized);
+}
+
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
-  app.use((_req, res, next) => {
+  app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     res.setHeader('X-DNS-Prefetch-Control', 'off');
+
+    const origin = req.headers.origin;
+    if (typeof origin === 'string' && isAllowedCorsOrigin(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      if (req.method === 'OPTIONS') {
+        res.sendStatus(204);
+        return;
+      }
+    }
     next();
   });
   app.use(express.json({ limit: '18mb' }));
@@ -232,7 +259,12 @@ async function startServer() {
   });
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, platform: 'IntelliSummarize AI', model: GENERATION_MODEL });
+    res.json({
+      ok: true,
+      platform: 'IntelliSummarize AI',
+      model: GENERATION_MODEL,
+      aiConfigured: Boolean(process.env.GEMINI_API_KEY),
+    });
   });
 
   app.post('/api/contact', contactRateLimiter, (req, res) => {
@@ -1132,7 +1164,11 @@ async function startServer() {
 
   // ── Frontend Serving (Vite dev middleware or Production dist) ──────────
   const distDir = path.resolve(__dirname, 'dist');
-  const isProduction = process.env.NODE_ENV === 'production' && fs.existsSync(distDir);
+  const isProduction =
+    (process.env.NODE_ENV === 'production' ||
+      process.argv.includes('--production') ||
+      Boolean(process.env.X_ZOHO_CATALYST_LISTEN_PORT)) &&
+    fs.existsSync(distDir);
 
   if (isProduction) {
     app.use(express.static(distDir));
@@ -1152,7 +1188,7 @@ async function startServer() {
     app.use(vite.middlewares);
   }
 
-  const port = Number(process.env.PORT) || 3000;
+  const port = Number(process.env.X_ZOHO_CATALYST_LISTEN_PORT || process.env.PORT) || 3000;
   app.listen(port, '0.0.0.0', () => {
     console.log(`IntelliSummarize AI server running on http://localhost:${port}`);
   });

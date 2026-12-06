@@ -1,0 +1,13 @@
+{
+  "command": "npm start",
+  "build_path": ".",
+  "stack": "node24",
+  "memory": 512,
+  "scripts": {
+    "preserve": "npm run build",
+    "predeploy": "npm run build"
+  },
+  "env_variables": {
+    "NODE_ENV": "production"
+  }
+}
