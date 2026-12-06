@@ -13,7 +13,6 @@ const RUNTIME_DEPS = [
   'express',
   'mammoth',
   'pdf-lib',
-  'tsx',
 ];
 
 const distSrc = path.join(ROOT, 'dist');
@@ -64,7 +63,7 @@ const minimalPkg = {
   version: rootPkg.version || '1.0.0',
   type: 'module',
   scripts: {
-    start: 'tsx server.ts --production',
+    start: 'node server.ts --production',
   },
   dependencies: serverDeps,
 };
