@@ -1,0 +1,38 @@
+version: 1.0
+
+pipeline-when:
+  equal:
+    - << event.ref >>
+    - refs/heads/main
+
+runners:
+  medium:
+    config-id: 2
+
+pipeline-runner: medium
+
+jobs:
+  deploy_appsail:
+    steps:
+      - node -e "process.exit(Number(process.versions.node.split('.')[0]) >= 22 ? 0 : 1)" || (npm install -g n && n 24 && hash -r)
+      - npm ci
+      - npm run lint
+      - npm run build
+      - node scripts/prepare-appsail.mjs
+      - npm --prefix appsail-dist install --omit=dev
+      - npm install -g zcatalyst-cli@latest
+      - >-
+        catalyst deploy appsail
+        --name << env.APPSAIL_NAME >>
+        --build-path ./appsail-dist
+        --stack "NodeJS 24"
+        --command "npm start"
+        --project << env.CATALYST_PROJECT >>
+        --org << env.CATALYST_ORG_ID >>
+        --token << env.CATALYST_TOKEN >>
+        --verbose
+
+stages:
+  - name: deploy
+    jobs:
+      - deploy_appsail

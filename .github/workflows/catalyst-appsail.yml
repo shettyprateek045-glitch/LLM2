@@ -1,0 +1,50 @@
+name: Deploy to Zoho Catalyst AppSail
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    if: ${{ secrets.CATALYST_TOKEN != '' && secrets.CATALYST_PROJECT != '' && secrets.CATALYST_ORG_ID != '' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies and verify build
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
+      - name: Package slim AppSail bundle
+        run: |
+          node scripts/prepare-appsail.mjs
+          npm --prefix appsail-dist install --omit=dev
+
+      - name: Install Zoho Catalyst CLI
+        run: npm install -g zcatalyst-cli@latest
+
+      - name: Deploy to Catalyst AppSail
+        run: |
+          catalyst deploy appsail \
+            --name "${{ vars.APPSAIL_NAME || 'intellisummarize-api' }}" \
+            --build-path ./appsail-dist \
+            --stack "NodeJS 24" \
+            --command "npm start" \
+            --project "${{ secrets.CATALYST_PROJECT }}" \
+            --org "${{ secrets.CATALYST_ORG_ID }}" \
+            --token "${{ secrets.CATALYST_TOKEN }}" \
+            --verbose

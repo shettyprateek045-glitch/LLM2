@@ -45,16 +45,22 @@ Full-stack AI-powered document summarization, grounded RAG Q&A, research paper a
    npm start
    ```
 
-## Deploying on Zoho Catalyst
+## Deploying on Zoho Catalyst (GitHub Auto-Deploy)
 
-Because this app uses a server-side Express API ([server.ts](server.ts)) to keep `GEMINI_API_KEY` secure, **static-only Zoho Catalyst Slate deployments will return HTTP 405 on `POST /api/*`**. Deploy using **Zoho Catalyst AppSail**:
+Because this app uses a server-side Express API ([server.ts](server.ts)) to keep `GEMINI_API_KEY` secure, **static-only Zoho Catalyst Slate deployments will return HTTP 405 on `POST /api/*`**. Deploy the backend via **Zoho Catalyst AppSail** using the included CI/CD configs:
 
-1. **Option A — Full-Stack AppSail (Recommended)**:
-   - Connect this repository to **Catalyst AppSail** (`app-config.json` is preconfigured for `node24`, `npm run build`, and `npm start`, and `server.ts` listens on `X_ZOHO_CATALYST_LISTEN_PORT`).
-   - Add `GEMINI_API_KEY` under **Catalyst Console → AppSail → Environment Variables** (never commit secrets).
-2. **Option B — Catalyst Slate Frontend + Catalyst AppSail Backend**:
-   - Deploy the backend on **Catalyst AppSail** with `GEMINI_API_KEY` configured there (`*.onslate.in` CORS is enabled automatically in `server.ts`).
-   - In **Catalyst Slate** build environment variables, set `VITE_API_BASE_URL` to your AppSail service URL and rebuild Slate.
+- **`catalyst-pipelines.yaml`** — Zoho Catalyst DevOps Pipelines config (auto-triggers on push to `main`).
+- **`.github/workflows/catalyst-appsail.yml`** — GitHub Actions workflow (auto-triggers on push to `main` once repository secrets are set).
+- **`scripts/prepare-appsail.mjs`** — Packages a slim `appsail-dist/` bundle (built `dist/` + Express server + only the 6 server runtime dependencies) so deployments stay well within AppSail's 256 MB disk limit.
+
+### Setup Steps
+1. In **Zoho Catalyst Console → AppSail**, create a Node.js 24 AppSail service (e.g., `intellisummarize-api`) and add **`GEMINI_API_KEY`** under **AppSail → Environment Variables**.
+2. Generate a **Catalyst CLI Token** (`CATALYST_TOKEN`) and configure these variables in either **Catalyst DevOps → Pipelines** (`catalyst-pipelines.yaml`) or **GitHub Repository Secrets & Variables** (`.github/workflows/catalyst-appsail.yml`):
+   - `CATALYST_TOKEN` (secret)
+   - `CATALYST_PROJECT` (project ID or name)
+   - `CATALYST_ORG_ID` (Catalyst organization ID)
+   - `APPSAIL_NAME` (your AppSail service name)
+3. **Optional (if keeping your `*.onslate.in` Slate URL)**: Copy your deployed AppSail URL, set `VITE_API_BASE_URL=<your-appsail-url>` in **Catalyst Slate → Environment Variables**, and redeploy Slate (`*.onslate.in` CORS is enabled automatically in `server.ts`). Otherwise, open your AppSail URL directly to use both the UI and API from one host.
 
 ## Sample Input & Generated Summary
 
